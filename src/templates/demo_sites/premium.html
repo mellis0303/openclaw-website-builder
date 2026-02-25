@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ business_name }} | {{ hero_headline }}</title>
+  <meta name="description" content="{{ hero_subheadline[:160] }}" />
+  <meta property="og:title" content="{{ business_name }}" />
+  <meta property="og:description" content="{{ hero_subheadline[:200] }}" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Barlow+Condensed:wght@500;700&family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Serif:wght@600;700&family=Manrope:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&family=Nunito:wght@400;600;700&family=Outfit:wght@400;500;700&family=Playfair+Display:wght@600;700&family=Public+Sans:wght@400;600;700&family=Sora:wght@500;700&family=Space+Grotesk:wght@500;700&family=Syne:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "{{ business_name }}",
+    "description": "{{ about_summary|replace('\n', ' ') }}",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "{{ address }}",
+      "addressLocality": "{{ city }}",
+      "addressRegion": "{{ state }}"
+    },
+    {% if phone %}"telephone": "{{ phone }}",{% endif %}
+    {% if avg_rating %}
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "{{ avg_rating }}",
+      "reviewCount": "{{ review_count }}"
+    },
+    {% endif %}
+    {% if social_links %}
+    "sameAs": [{% for link in social_links %}"{{ link }}"{% if not loop.last %}, {% endif %}{% endfor %}],
+    {% endif %}
+    "url": "{{ canonical_url }}"
+  }
+  </script>
+  <style>
+    :root {
+      --primary: {{ palette.primary }};
+      --secondary: {{ palette.secondary }};
+      --accent: {{ palette.accent }};
+      --surface: {{ palette.surface }};
+      --ink: {{ palette.ink }};
+      --heading: {{ font_heading }};
+      --body: {{ font_body }};
+
+      --line: color-mix(in srgb, var(--primary) 20%, white);
+      --line-strong: color-mix(in srgb, var(--secondary) 40%, white);
+      --soft: color-mix(in srgb, var(--primary) 7%, white);
+      --deep-soft: color-mix(in srgb, var(--secondary) 10%, black);
+      --muted: color-mix(in srgb, var(--ink) 65%, white);
+
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --container: min(1200px, 92vw);
+      --shadow-ambient: 0 26px 60px color-mix(in srgb, var(--secondary) 20%, transparent);
+      --shadow-card: 0 12px 32px color-mix(in srgb, var(--primary) 16%, transparent);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 34%),
+        radial-gradient(circle at 86% -6%, color-mix(in srgb, var(--primary) 28%, transparent), transparent 44%),
+        linear-gradient(180deg, color-mix(in srgb, var(--surface) 80%, var(--soft)) 0%, var(--soft) 100%);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(120deg, color-mix(in srgb, var(--secondary) 9%, transparent) 1px, transparent 1px),
+        linear-gradient(300deg, color-mix(in srgb, var(--primary) 7%, transparent) 1px, transparent 1px);
+      background-size: 52px 52px, 68px 68px;
+      opacity: .28;
+      z-index: -1;
+    }
+
+    .style-beauty_wellness {
+      --radius-xl: 34px;
+      --shadow-ambient: 0 30px 70px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+
+    .style-automotive {
+      --radius-xl: 14px;
+      --radius-lg: 12px;
+      --radius-md: 9px;
+    }
+
+    .style-food_service {
+      --radius-xl: 30px;
+      --shadow-card: 0 14px 30px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    .variant-forge .hero-main {
+      border-radius: 16px;
+      border-width: 2px;
+    }
+
+    .variant-angular .panel,
+    .variant-angular .surface,
+    .variant-angular .service,
+    .variant-angular .package-card,
+    .variant-angular .quote-card {
+      border-radius: 10px;
+    }
+
+    .variant-editorial .hero-main,
+    .variant-editorial .panel {
+      border-radius: 30px;
+    }
+
+    .variant-aurora .hero-main::after {
+      width: clamp(260px, 38vw, 420px);
+      opacity: .62;
+    }
+
+    .variant-mono {
+      --line: color-mix(in srgb, var(--ink) 22%, white);
+      --line-strong: color-mix(in srgb, var(--ink) 36%, white);
+      --soft: color-mix(in srgb, var(--ink) 8%, white);
+    }
+
+    .container {
+      width: var(--container);
+      margin: 0 auto;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    h1, h2, h3 {
+      margin: 0 0 .75rem;
+      font-family: var(--heading);
+      line-height: 1.1;
+      letter-spacing: -.015em;
+      text-wrap: balance;
+    }
+
+    h1 { font-size: clamp(2rem, 5vw, 4.4rem); }
+    h2 { font-size: clamp(1.45rem, 3vw, 2.5rem); }
+    h3 { font-size: clamp(1rem, 1.5vw, 1.25rem); }
+
+    p { margin: 0; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .site-header-inner {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .72rem;
+      font-family: var(--heading);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: inline-grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(140deg, color-mix(in srgb, var(--primary) 96%, white), color-mix(in srgb, var(--secondary) 84%, black));
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+      padding: 5px;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      flex-wrap: wrap;
+    }
+
+    .main-nav a {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: .9rem;
+      padding: .45rem .66rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    .main-nav a:hover {
+      color: var(--ink);
+      border-color: var(--line);
+      background: color-mix(in srgb, var(--surface) 66%, var(--soft));
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: .74rem 1.1rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(130deg, var(--primary), var(--secondary));
+      box-shadow: 0 12px 26px color-mix(in srgb, var(--primary) 36%, transparent);
+    }
+
+    .btn-secondary {
+      color: var(--ink);
+      border-color: var(--line);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+    }
+
+    .btn-ghost {
+      color: var(--muted);
+      border-color: var(--line);
+      background: transparent;
+    }
+
+    main { padding-bottom: 2rem; }
+
+    section {
+      padding: clamp(2.1rem, 5vw, 4rem) 0;
+      position: relative;
+    }
+
+    .panel {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: clamp(1.15rem, 2.2vw, 2rem);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero {
+      padding-top: clamp(2.2rem, 7vw, 5rem);
+      padding-bottom: 2rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .hero-main {
+      background:
+        linear-gradient(160deg, color-mix(in srgb, var(--surface) 88%, white), color-mix(in srgb, var(--soft) 62%, white));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: clamp(1.3rem, 3.8vw, 2.4rem);
+      box-shadow: var(--shadow-ambient);
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      inset: auto -13% -35% auto;
+      width: clamp(210px, 35vw, 360px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--accent) 58%, white), color-mix(in srgb, var(--primary) 46%, transparent));
+      opacity: .5;
+      z-index: -1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      margin-bottom: 1rem;
+      font-size: .74rem;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-weight: 700;
+      color: color-mix(in srgb, var(--secondary) 78%, black);
+    }
+
+    .hero-copy {
+      max-width: 60ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin: .7rem 0 1.2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .quick-values {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: .58rem;
+    }
+
+    .quick-values li {
+      list-style: none;
+      border: 1px solid color-mix(in srgb, var(--line) 80%, white);
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--accent) 10%, white);
+      padding: .58rem .66rem;
+      font-size: .86rem;
+      font-weight: 600;
+    }
+
+    .hero-stack {
+      display: grid;
+      gap: .82rem;
+    }
+
+    .hero-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      padding: 1rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .rating {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      font-weight: 700;
+      padding: .3rem .65rem;
+      font-size: .82rem;
+      margin-bottom: .8rem;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem;
+      margin-top: .72rem;
+    }
+
+    .chip {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--primary) 8%, white);
+      padding: .25rem .6rem;
+      font-size: .76rem;
+      font-weight: 700;
+    }
+
+    .mini-grid {
+      margin-top: .72rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .48rem;
+    }
+
+    .mini-grid .cell {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: .62rem;
+      background: color-mix(in srgb, var(--secondary) 7%, white);
+      font-size: .82rem;
+      color: color-mix(in srgb, var(--ink) 74%, white);
+    }
+
+    .ribbon {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(140deg, color-mix(in srgb, var(--primary) 18%, white), color-mix(in srgb, var(--accent) 17%, white));
+      padding: .9rem;
+      font-size: .93rem;
+      color: color-mix(in srgb, var(--ink) 85%, white);
+    }
+
+    .ribbon strong {
+      color: color-mix(in srgb, var(--secondary) 85%, black);
+      display: block;
+      margin-bottom: .25rem;
+    }
+
+    .rail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .56rem;
+    }
+
+    .rail-item {
+      list-style: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 90%, var(--soft));
+      padding: .32rem .74rem;
+      font-size: .84rem;
+      font-weight: 700;
+      color: color-mix(in srgb, var(--ink) 82%, white);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: .7rem;
+      margin-top: .9rem;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--surface) 92%, var(--soft));
+      padding: .8rem;
+    }
+
+    .metric-value {
+      font-family: var(--heading);
+      font-size: clamp(1rem, 2.2vw, 1.6rem);
+      line-height: 1.1;
+      color: color-mix(in srgb, var(--secondary) 80%, black);
+    }
+
+    .metric-label {
+      display: block;
+      margin-top: .3rem;
+      color: var(--muted);
+      font-size: .84rem;
+      font-weight: 600;
+    }
+
+    .package-grid {
+      margin-top: .95rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: .8rem;
+    }
+
+    .package-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(170deg, color-mix(in srgb, var(--surface) 94%, white), color-mix(in srgb, var(--soft) 48%, white));
+      padding: 1rem;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .package-card::before {
+      content: "";
+      position: absolute;
+      inset: -20% auto auto -10%;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%);
+      z-index: -1;
+    }
+
+    .package-card p {
+      color: var(--muted);
+      margin-bottom: .65rem;
+    }
+
+    .package-card ul {
+      margin: 0;
+      padding-left: 1rem;
+      color: var(--muted);
+    }
+
+    .quote-grid {
+      margin-top: .9rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: .8rem;
+    }
+
+    .quote-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--surface) 94%, var(--soft));
+      padding: 1rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .quote-card blockquote {
+      margin: 0;
+      color: color-mix(in srgb, var(--ink) 88%, white);
+      font-size: .95rem;
+    }
+
+    .quote-card cite {
+      display: inline-block;
+      margin-top: .7rem;
+      font-style: normal;
+      font-weight: 700;
+      color: color-mix(in srgb, var(--secondary) 82%, black);
+      font-size: .84rem;
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .95rem;
+    }
+
+    .surface {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      padding: 1rem;
+    }
+
+    .surface p {
+      color: var(--muted);
+    }
+
+    .surface ul {
+      margin: .68rem 0 0;
+      padding-left: 1.1rem;
+      color: var(--muted);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: .9rem;
+      margin-top: .9rem;
+    }
+
+    .service {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(170deg, color-mix(in srgb, var(--surface) 92%, white), color-mix(in srgb, var(--soft) 42%, white));
+      padding: 1rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .service p {
+      color: var(--muted);
+      margin: 0 0 .65rem;
+    }
+
+    .service ul {
+      margin: 0;
+      padding-left: 1.05rem;
+      color: var(--muted);
+    }
+
+    .timeline {
+      display: grid;
+      gap: .65rem;
+      margin-top: .9rem;
+    }
+
+    .timeline article {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: .72rem .8rem .72rem 2.5rem;
+      background: color-mix(in srgb, var(--primary) 7%, white);
+    }
+
+    .timeline article::before {
+      content: counter(step);
+      counter-increment: step;
+      position: absolute;
+      inset: .66rem auto auto .7rem;
+      width: 1.34rem;
+      height: 1.34rem;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 5px 14px color-mix(in srgb, var(--primary) 42%, transparent);
+    }
+
+    .timeline {
+      counter-reset: step;
+    }
+
+    .timeline p {
+      color: var(--muted);
+      margin-top: .2rem;
+    }
+
+    .meta-list {
+      margin: .6rem 0 0;
+      padding-left: 1rem;
+      color: var(--muted);
+    }
+
+    .cta-row {
+      margin-top: .9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .62rem;
+    }
+
+    .photo-wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: .72rem;
+      margin-top: .8rem;
+    }
+
+    .photo-wall img {
+      width: 100%;
+      height: clamp(150px, 24vw, 220px);
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--primary) 15%, white);
+      display: block;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: .95fr 1.05fr;
+      gap: .95rem;
+    }
+
+    .faq-list {
+      display: grid;
+      gap: .58rem;
+      margin-top: .75rem;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      padding: .68rem .82rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      list-style: none;
+      position: relative;
+      padding-right: 1.2rem;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "+";
+      position: absolute;
+      right: 0;
+      top: 0;
+      color: color-mix(in srgb, var(--secondary) 80%, white);
+    }
+
+    details[open] summary::after { content: "-"; }
+
+    details p {
+      margin-top: .45rem;
+      color: var(--muted);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .95rem;
+    }
+
+    .contact-stack {
+      display: grid;
+      gap: .56rem;
+      margin-top: .85rem;
+    }
+
+    .contact-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .6rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--surface) 94%, var(--soft));
+      padding: .66rem .72rem;
+      font-size: .93rem;
+    }
+
+    .contact-chip strong {
+      font-family: var(--heading);
+      font-size: .86rem;
+      color: color-mix(in srgb, var(--secondary) 78%, black);
+      margin-right: .6rem;
+    }
+
+    .social-links {
+      margin-top: .9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    .social-links a {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      padding: .3rem .64rem;
+      font-size: .82rem;
+      color: var(--muted);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+    }
+
+    .footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      margin-top: 1.4rem;
+    }
+
+    .footer .container {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .rise {
+        animation: rise .65s ease both;
+      }
+
+      .rise:nth-child(2) { animation-delay: .06s; }
+      .rise:nth-child(3) { animation-delay: .12s; }
+      .rise:nth-child(4) { animation-delay: .18s; }
+
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .faq-grid,
+      .grid-two,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 1.6rem;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .main-nav { display: none; }
+      .site-header-inner { min-height: 68px; }
+      .brand span:last-child { max-width: 34vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hero-actions,
+      .cta-row {
+        width: 100%;
+      }
+
+      .hero-actions .btn,
+      .cta-row .btn {
+        flex: 1 1 100%;
+      }
+
+      .mini-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="style-{{ style_name }} variant-{{ layout_variant }}">
+  <!--
+    Framework contract for downstream agents:
+    - Theme controls: CSS vars in :root (palette + typography tokens).
+    - Primary editable modules: #hero, #positioning, #services, #process, #faq, #contact.
+    - Keep section IDs stable so programmatic customizers can swap content safely.
+  -->
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a class="brand" href="#top" aria-label="{{ business_name }} home">
+        <span class="brand-mark">
+          {% if logo_url %}
+            <img src="{{ logo_url }}" alt="{{ business_name }} logo" loading="lazy" />
+          {% else %}
+            {{ brand_initials }}
+          {% endif %}
+        </span>
+        <span>{{ business_name }}</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#services">Services</a>
+        <a href="#packages">Packages</a>
+        <a href="#results">Proof</a>
+        <a href="#process">Process</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      {% if phone %}
+        <a class="btn btn-primary" href="tel:{{ phone }}">{{ primary_cta }}</a>
+      {% elif email %}
+        <a class="btn btn-primary" href="mailto:{{ email }}">{{ primary_cta }}</a>
+      {% else %}
+        <a class="btn btn-primary" href="{{ canonical_url }}" target="_blank" rel="noopener">{{ primary_cta }}</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="top">
+    <section id="hero" class="hero">
+      <div class="container hero-grid">
+        <article class="hero-main rise">
+          <div class="eyebrow">{{ category }} {% if city %}· {{ city }}{% if state %}, {{ state }}{% endif %}{% endif %}</div>
+          <h1>{{ hero_headline }}</h1>
+          <p class="hero-copy">{{ hero_subheadline }}</p>
+          <div class="hero-actions">
+            {% if phone %}
+              <a class="btn btn-primary" href="tel:{{ phone }}">{{ primary_cta }}</a>
+            {% elif email %}
+              <a class="btn btn-primary" href="mailto:{{ email }}">{{ primary_cta }}</a>
+            {% else %}
+              <a class="btn btn-primary" href="{{ canonical_url }}" target="_blank" rel="noopener">{{ primary_cta }}</a>
+            {% endif %}
+
+            {% if email %}
+              <a class="btn btn-secondary" href="mailto:{{ email }}">{{ secondary_cta }}</a>
+            {% elif google_maps_url %}
+              <a class="btn btn-secondary" href="{{ google_maps_url }}" target="_blank" rel="noopener">{{ secondary_cta }}</a>
+            {% else %}
+              <a class="btn btn-secondary" href="{{ canonical_url }}" target="_blank" rel="noopener">{{ secondary_cta }}</a>
+            {% endif %}
+
+            <a class="btn btn-ghost" href="#contact">Talk to the team</a>
+          </div>
+          <ul class="quick-values">
+            {% for item in value_props[:4] %}
+              <li class="rise">{{ item }}</li>
+            {% endfor %}
+          </ul>
+          {% if brand_keywords %}
+            <div class="chip-row">
+              {% for keyword in brand_keywords[:8] %}
+                <span class="chip">{{ keyword }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </article>
+
+        <aside class="hero-stack">
+          <div class="hero-card rise">
+            {% if avg_rating %}
+              <div class="rating">{{ avg_rating }} / 5{% if review_count %} · {{ review_count }} reviews{% endif %}</div>
+            {% endif %}
+            <h3>Brand promise</h3>
+            <p style="color:var(--muted);">{{ brand_voice }}</p>
+            <div class="chip-row">
+              {% for badge in trust_badges[:6] %}
+                <span class="chip">{{ badge }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="hero-card rise">
+            <h3>Fast fit check</h3>
+            <div class="mini-grid">
+              <div class="cell"><strong>Ideal client:</strong><br />{{ ideal_customer }}</div>
+              <div class="cell"><strong>Service area:</strong><br />{{ service_area_copy }}</div>
+              <div class="cell"><strong>Primary focus:</strong><br />{{ category }}</div>
+              <div class="cell"><strong>Contact route:</strong><br />{% if phone %}Phone{% elif email %}Email{% else %}Web{% endif %}</div>
+            </div>
+          </div>
+
+          <div class="ribbon rise">
+            <strong>Offer snapshot</strong>
+            {% if offer_highlights %}
+              {{ offer_highlights[:3]|join(' • ') }}
+            {% else %}
+              Clear pricing, quick response, and reliable follow-through.
+            {% endif %}
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section>
+      <div class="container panel rise">
+        <h2>Trust and outcomes</h2>
+        <p style="color:var(--muted); margin-bottom:.8rem;">Signals people care about before they reach out.</p>
+        <ul class="rail">
+          {% for badge in trust_badges[:8] %}
+            <li class="rail-item">{{ badge }}</li>
+          {% endfor %}
+          {% for item in requirements_alignment[:4] %}
+            <li class="rail-item">{{ item }}</li>
+          {% endfor %}
+          {% for term in trust_elements[:4] %}
+            <li class="rail-item">{{ term|replace('_', ' ')|title }}</li>
+          {% endfor %}
+        </ul>
+        {% if cta_phrases %}
+          <p style="color:var(--muted); margin-top:.85rem;">
+            Conversion language on this page:
+            <strong>{{ cta_phrases[:3]|join(' • ') }}</strong>
+          </p>
+        {% endif %}
+        {% if service_keywords %}
+          <p style="color:var(--muted); margin-top:.45rem;">
+            Service specificity:
+            {{ service_keywords[:6]|join(', ') }}
+          </p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="container panel rise">
+        <h2>Performance snapshot</h2>
+        <p style="color:var(--muted);">Proof points that reinforce confidence before contact.</p>
+        <div class="metrics-grid">
+          {% for metric in proof_metrics %}
+            <article class="metric">
+              <span class="metric-value">{{ metric.value }}</span>
+              <span class="metric-label">{{ metric.label }}</span>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section id="positioning">
+      <div class="container panel grid-two">
+        <article class="surface rise">
+          <h2>Positioning narrative</h2>
+          {% if design_direction %}
+            <p style="margin-bottom:.7rem;"><strong>Design direction:</strong> {{ design_direction }}</p>
+          {% endif %}
+          <p>{{ about_summary }}</p>
+          <div class="cta-row">
+            <a class="btn btn-secondary" href="{{ canonical_url }}" target="_blank" rel="noopener">Visit main profile</a>
+            {% if google_maps_url %}
+              <a class="btn btn-ghost" href="{{ google_maps_url }}" target="_blank" rel="noopener">View map listing</a>
+            {% else %}
+              <a class="btn btn-ghost" href="#services">Explore services</a>
+            {% endif %}
+          </div>
+        </article>
+
+        <article class="surface rise">
+          <h2>Offer architecture</h2>
+          <ul>
+            {% for item in offer_highlights %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+          <p style="margin-top:.75rem;"><strong>Service area:</strong> {{ service_area_copy }}</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="container panel">
+        <h2>Service modules</h2>
+        <p style="color:var(--muted);">Each module can be expanded, merged, or reordered per business spec.</p>
+        <div class="services-grid">
+          {% for service in services %}
+            <article class="service">
+              <h3>{{ service.title }}</h3>
+              <p>{{ service.description }}</p>
+              {% if service.bullets %}
+                <ul>
+                  {% for bullet in service.bullets %}
+                    <li>{{ bullet }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section id="packages">
+      <div class="container panel">
+        <h2>Engagement packages</h2>
+        <p style="color:var(--muted);">Offer structures for different customer needs and urgency levels.</p>
+        <div class="package-grid">
+          {% for package in service_packages %}
+            <article class="package-card">
+              <h3>{{ package.name }}</h3>
+              <p>{{ package.subtitle }}</p>
+              {% if package.highlights %}
+                <ul>
+                  {% for item in package.highlights %}
+                    <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="container panel grid-two">
+        <article class="surface rise">
+          <h2>Delivery process</h2>
+          <p>{{ about_summary }}</p>
+          <div class="timeline">
+            {% for step in process_steps %}
+              <article>
+                <strong>{{ step.title }}</strong>
+                <p>{{ step.description }}</p>
+              </article>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="surface rise">
+          <h2>Location and availability</h2>
+          <p><strong>Address:</strong> {{ address }}</p>
+          {% if operating_hours %}
+            <ul class="meta-list">
+              {% for day, hours in operating_hours.items() %}
+                {% if hours is mapping %}
+                  <li>
+                    <strong>{{ day|title }}:</strong>
+                    {{ hours.get('open', 'Open') }}{% if hours.get('close') %} - {{ hours.get('close') }}{% endif %}
+                  </li>
+                {% else %}
+                  <li><strong>{{ day|title }}:</strong> {{ hours }}</li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p style="color:var(--muted); margin-top:.45rem;">Call to confirm current availability.</p>
+          {% endif %}
+          <div class="cta-row">
+            {% if google_maps_url %}
+              <a class="btn btn-secondary" href="{{ google_maps_url }}" target="_blank" rel="noopener">Get directions</a>
+            {% else %}
+              <a class="btn btn-secondary" href="{{ canonical_url }}" target="_blank" rel="noopener">View online profile</a>
+            {% endif %}
+            <a class="btn btn-ghost" href="#contact">Request exact quote</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    {% if photos %}
+    <section>
+      <div class="container panel rise">
+        <h2>Visual proof</h2>
+        <p style="color:var(--muted);">Recent work samples that can be replaced with brand-approved assets.</p>
+        <div class="photo-wall">
+          {% for photo in photos[:6] %}
+            <img src="{{ photo.url }}" alt="{{ business_name }} sample {{ loop.index }}" loading="lazy" />
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section id="faq">
+      <div class="container panel faq-grid">
+        <article class="surface rise">
+          <h2>Customer confidence</h2>
+          {% if reviews_summary %}
+            <p>{{ reviews_summary }}</p>
+          {% else %}
+            <p>Customers consistently mention quality, reliability, and smooth communication.</p>
+          {% endif %}
+          {% if positive_themes %}
+            <ul class="meta-list">
+              {% for theme in positive_themes %}
+                <li>{{ theme }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if testimonials %}
+            <div class="quote-grid">
+              {% for item in testimonials[:3] %}
+                <article class="quote-card">
+                  <blockquote>"{{ item.quote }}"</blockquote>
+                  <cite>{{ item.author }}</cite>
+                </article>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </article>
+
+        <article class="surface rise">
+          <h2>Frequently asked questions</h2>
+          <div class="faq-list">
+            {% for faq in faqs %}
+              <details {% if loop.first %}open{% endif %}>
+                <summary>{{ faq.question }}</summary>
+                <p>{{ faq.answer }}</p>
+              </details>
+            {% endfor %}
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container panel contact-grid">
+        <article class="surface rise">
+          <h2>Contact {{ business_name }}</h2>
+          <p style="color:var(--muted);">Use this area as the final conversion block. Agents can swap copy and CTA structure without touching global layout.</p>
+          <div class="contact-stack">
+            {% if phone %}
+              <div class="contact-chip">
+                <div><strong>Phone</strong> <a href="tel:{{ phone }}">{{ phone }}</a></div>
+                <a class="btn btn-primary" href="tel:{{ phone }}">Call</a>
+              </div>
+            {% endif %}
+
+            {% if email %}
+              <div class="contact-chip">
+                <div><strong>Email</strong> <a href="mailto:{{ email }}">{{ email }}</a></div>
+                <a class="btn btn-secondary" href="mailto:{{ email }}">Email</a>
+              </div>
+            {% endif %}
+
+            <div class="contact-chip">
+              <div><strong>Address</strong> {{ address }}</div>
+              {% if google_maps_url %}
+                <a class="btn btn-ghost" href="{{ google_maps_url }}" target="_blank" rel="noopener">Map</a>
+              {% else %}
+                <a class="btn btn-ghost" href="{{ canonical_url }}" target="_blank" rel="noopener">Profile</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+
+        <article class="surface rise">
+          <h2>Conversion stack</h2>
+          <p style="color:var(--muted);">Default sequence: qualifying question, clear promise, direct action.</p>
+          <ul class="meta-list">
+            <li>Lead with the strongest local trust signal.</li>
+            <li>Confirm timeline and pricing expectations early.</li>
+            <li>Route to the fastest available channel.</li>
+          </ul>
+          <div class="cta-row">
+            {% if phone %}
+              <a class="btn btn-primary" href="tel:{{ phone }}">{{ primary_cta }}</a>
+            {% elif email %}
+              <a class="btn btn-primary" href="mailto:{{ email }}">{{ primary_cta }}</a>
+            {% else %}
+              <a class="btn btn-primary" href="{{ canonical_url }}" target="_blank" rel="noopener">{{ primary_cta }}</a>
+            {% endif %}
+
+            {% if email %}
+              <a class="btn btn-secondary" href="mailto:{{ email }}">{{ secondary_cta }}</a>
+            {% elif google_maps_url %}
+              <a class="btn btn-secondary" href="{{ google_maps_url }}" target="_blank" rel="noopener">{{ secondary_cta }}</a>
+            {% else %}
+              <a class="btn btn-secondary" href="{{ canonical_url }}" target="_blank" rel="noopener">{{ secondary_cta }}</a>
+            {% endif %}
+          </div>
+
+          {% if social_links %}
+            <div class="social-links">
+              {% for link in social_links %}
+                <a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ link|replace('https://', '')|replace('http://', '') }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <small>&copy; {{ year }} {{ business_name }}. All rights reserved.</small>
+      <small>{% if city %}{{ city }}{% if state %}, {{ state }}{% endif %}{% else %}Local Service{% endif %}</small>
+    </div>
+  </footer>
+</body>
+</html>

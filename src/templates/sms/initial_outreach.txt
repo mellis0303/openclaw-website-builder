@@ -1,0 +1,1 @@
+Hey {{ first_name }}, I built a free demo website for {{ business_name }}: {{ demo_site_url }}. If you like it, you can launch it here: {{ payment_link }}.

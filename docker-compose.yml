@@ -1,0 +1,134 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: openclaw
+      POSTGRES_USER: openclaw
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-openclaw_dev}
+    ports:
+      - "55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openclaw"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --workers 2
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://openclaw:${DB_PASSWORD:-openclaw_dev}@db:5432/openclaw
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  agent-scout:
+    build: .
+    command: python -m src.agents.scout
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://openclaw:${DB_PASSWORD:-openclaw_dev}@db:5432/openclaw
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  agent-intel:
+    build: .
+    command: python -m src.agents.intel
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://openclaw:${DB_PASSWORD:-openclaw_dev}@db:5432/openclaw
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  agent-builder:
+    build: .
+    command: python -m src.agents.builder
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://openclaw:${DB_PASSWORD:-openclaw_dev}@db:5432/openclaw
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  agent-outreach:
+    build: .
+    command: python -m src.agents.outreach
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://openclaw:${DB_PASSWORD:-openclaw_dev}@db:5432/openclaw
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  agent-closer:
+    build: .
+    command: python -m src.agents.closer
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://openclaw:${DB_PASSWORD:-openclaw_dev}@db:5432/openclaw
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  agent-payments:
+    build: .
+    command: python -m src.agents.payments
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://openclaw:${DB_PASSWORD:-openclaw_dev}@db:5432/openclaw
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

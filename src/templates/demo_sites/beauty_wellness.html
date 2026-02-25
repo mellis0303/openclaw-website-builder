@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ business_name }} - {{ tagline }}</title>
+  <meta name="description" content="{{ (about_text|replace('\n', ' '))[:160] }}" />
+  <meta property="og:title" content="{{ business_name }}" />
+  <meta property="og:description" content="{{ tagline }}" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "{{ business_name }}",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "{{ address }}",
+      "addressLocality": "{{ city }}",
+      "addressRegion": "{{ state }}"
+    },
+    {% if phone %}"telephone": "{{ phone }}",{% endif %}
+    {% if avg_rating %}
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "{{ avg_rating }}",
+      "reviewCount": "{{ review_count }}"
+    },
+    {% endif %}
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": "{{ latitude }}",
+      "longitude": "{{ longitude }}"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --paper: #ffffff;
+      --ink: #311829;
+      --muted: #744c66;
+      --line: #f0d7e4;
+      --brand: #d6407a;
+      --brand-2: #8a1e4a;
+      --accent: #f4b13d;
+      --radius: 16px;
+      --shadow: 0 24px 48px rgba(14, 26, 64, 0.08);
+      --container: min(1120px, 92vw);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Manrope", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(30, 77, 216, 0.15), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(255, 138, 76, 0.17), transparent 38%),
+        var(--bg);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; }
+    .container { width: var(--container); margin: 0 auto; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(247, 248, 250, 0.87);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+    }
+
+    .logo {
+      font-family: "Playfair Display", serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.78rem 1.2rem;
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      cursor: pointer;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      box-shadow: 0 12px 22px rgba(16, 44, 134, 0.24);
+    }
+
+    .btn-secondary {
+      border-color: var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .menu-toggle {
+      display: none;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      padding: 0.38rem 0.65rem;
+      font-size: 1rem;
+    }
+
+    .hero {
+      padding: 5.2rem 0 4.2rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--brand-2);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+
+    h1, h2, h3 { font-family: "Playfair Display", serif; line-height: 1.12; margin: 0 0 0.85rem; }
+    h1 { font-size: clamp(2.2rem, 5vw, 4rem); max-width: 18ch; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+
+    .hero p { color: var(--muted); max-width: 58ch; margin: 0 0 1.2rem; }
+
+    .hero-card {
+      background: linear-gradient(155deg, #8a1e4a, #d6407a);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 0.32rem 0.68rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+    }
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .pill {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    section { padding: 2.8rem 0; }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(1.2rem, 2vw, 2rem);
+    }
+
+    .services-grid,
+    .gallery,
+    .facts {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .service-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1rem;
+    }
+
+    .service-card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
+    .service-card p { margin: 0; color: var(--muted); }
+
+    .about p,
+    .reviews p,
+    .contact p { margin-top: 0; color: var(--muted); }
+
+    .reviews ul { margin: 0.6rem 0 0; padding-left: 1rem; color: var(--muted); }
+
+    .gallery img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      display: block;
+      background: #d9deea;
+    }
+
+    .contact-wrap {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .hours { margin: 0; padding-left: 1rem; color: var(--muted); }
+
+    .site-footer {
+      margin-top: 2rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .site-footer .container {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .contact-wrap { grid-template-columns: 1fr; }
+      .menu-toggle { display: inline-flex; }
+      .nav-links {
+        position: absolute;
+        top: 76px;
+        left: 0;
+        right: 0;
+        background: rgba(247, 248, 250, 0.98);
+        border-bottom: 1px solid var(--line);
+        padding: 0.85rem var(--container);
+        display: none;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .nav-links.open { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="#top" class="logo" aria-label="{{ business_name }} home">{{ business_name }}</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">Menu</button>
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="#services">Services</a>
+        <a href="#about">About</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#contact">Contact</a>
+        {% if phone %}<a class="btn btn-primary" href="tel:{{ phone }}">{{ cta_text }}</a>{% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">{{ city }}, {{ state }}</div>
+          <h1>{{ tagline }}</h1>
+          <p>{{ about_text }}</p>
+          <div class="facts">
+            {% if phone %}<a class="btn btn-primary" href="tel:{{ phone }}">{{ cta_text }}</a>{% endif %}
+            {% if google_maps_url %}<a class="btn btn-secondary" href="{{ google_maps_url }}" target="_blank" rel="noopener">View on Google</a>{% endif %}
+          </div>
+        </div>
+        <aside class="hero-card" aria-label="Business snapshot">
+          {% if avg_rating %}<div class="rating">{{ avg_rating }} / 5 ({{ review_count }} reviews)</div>{% endif %}
+          <strong>{{ business_name }}</strong>
+          <p>{{ address }}</p>
+          <div class="pill-grid">
+            {% for theme in positive_themes[:4] %}
+              <div class="pill">{{ theme }}</div>
+            {% endfor %}
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="container panel">
+        <h2>Services</h2>
+        <div class="services-grid">
+          {% for service in services %}
+            <article class="service-card">
+              <h3>{{ service.title }}</h3>
+              <p>{{ service.description }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container panel about">
+        <h2>About {{ business_name }}</h2>
+        <p>{{ about_text }}</p>
+      </div>
+    </section>
+
+    <section id="reviews">
+      <div class="container panel reviews">
+        <h2>Why Customers Recommend {{ business_name }}</h2>
+        <p>{{ reviews_summary }}</p>
+        {% if positive_themes %}
+          <ul>
+            {% for item in positive_themes %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if photos %}
+    <section id="gallery">
+      <div class="container panel">
+        <h2>Recent Work</h2>
+        <div class="gallery">
+          {% for photo in photos[:6] %}
+            <img src="{{ photo.url }}" alt="{{ business_name }} project photo {{ loop.index }}" loading="lazy" />
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section id="contact">
+      <div class="container panel contact-wrap">
+        <div class="contact">
+          <h2>Contact</h2>
+          <p>{{ address }}</p>
+          {% if phone %}<p><strong>Phone:</strong> <a href="tel:{{ phone }}">{{ phone }}</a></p>{% endif %}
+          {% if email %}<p><strong>Email:</strong> <a href="mailto:{{ email }}">{{ email }}</a></p>{% endif %}
+          <div class="facts">
+            {% if phone %}<a class="btn btn-primary" href="tel:{{ phone }}">{{ cta_text }}</a>{% endif %}
+            {% if google_maps_url %}<a class="btn btn-secondary" href="{{ google_maps_url }}" target="_blank" rel="noopener">Get Directions</a>{% endif %}
+          </div>
+        </div>
+        <div>
+          <h2>Hours</h2>
+          {% if operating_hours %}
+            <ul class="hours">
+              {% for day, hours in operating_hours.items() %}
+                <li><strong>{{ day|title }}:</strong> {{ hours.open }} - {{ hours.close }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p>Call to confirm today's availability.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>&copy; {{ year }} {{ business_name }}. All rights reserved.</small>
+      <small>{{ city }}, {{ state }}</small>
+    </div>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+    if (menuToggle && navLinks) {
+      menuToggle.addEventListener("click", () => {
+        navLinks.classList.toggle("open");
+      });
+      navLinks.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => navLinks.classList.remove("open"));
+      });
+    }
+  </script>
+</body>
+</html>

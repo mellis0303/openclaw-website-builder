@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local env
+.env
+
+# Node
+node_modules/
+dashboard/node_modules/
+dashboard/dist/
+
+# Playwright / screenshots
+playwright-report/
+/tmp/openclaw-screenshots/
+
+# OS
+.DS_Store
